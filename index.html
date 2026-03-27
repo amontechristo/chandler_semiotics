@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Semiótica Interativa — Chandler</title>
+  <style>
+    :root {
+      --bg: #0f0f13;
+      --surface: #1a1a24;
+      --surface2: #22222f;
+      --accent: #7c6af7;
+      --accent2: #e06cff;
+      --text: #e8e8f0;
+      --muted: #8888aa;
+      --border: #2e2e42;
+      --success: #4ecca3;
+      --warn: #f7b731;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── SIDEBAR ── */
+    #sidebar {
+      width: 280px;
+      min-width: 280px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    #sidebar-header {
+      padding: 28px 20px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    #sidebar-header h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: .02em;
+    }
+
+    #sidebar-header p {
+      font-size: .78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    #progress-bar-wrap {
+      margin-top: 14px;
+      background: var(--border);
+      border-radius: 99px;
+      height: 5px;
+      overflow: hidden;
+    }
+
+    #progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 99px;
+      transition: width .4s ease;
+      width: 0%;
+    }
+
+    #progress-label {
+      font-size: .72rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    nav ul { list-style: none; padding: 10px 0; }
+
+    nav ul li a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 20px;
+      font-size: .84rem;
+      color: var(--muted);
+      text-decoration: none;
+      border-left: 3px solid transparent;
+      transition: all .2s;
+    }
+
+    nav ul li a:hover { color: var(--text); background: var(--surface2); }
+
+    nav ul li a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: rgba(124,106,247,.08);
+    }
+
+    nav ul li a.done { color: var(--success); }
+    nav ul li a.done .nav-dot { background: var(--success); }
+
+    .nav-num {
+      font-size: .7rem;
+      color: var(--muted);
+      min-width: 18px;
+    }
+
+    .nav-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+      margin-left: auto;
+      transition: background .3s;
+    }
+
+    /* ── MAIN ── */
+    #main {
+      flex: 1;
+      padding: 0;
+      overflow-y: auto;
+    }
+
+    /* ── HERO ── */
+    #hero {
+      background: linear-gradient(135deg, #1a1228 0%, #0f0f1a 60%, #12101f 100%);
+      padding: 70px 60px 60px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #hero::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(124,106,247,.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    #hero h2 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff 30%, var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+    }
+
+    #hero p {
+      color: var(--muted);
+      margin-top: 14px;
+      font-size: 1rem;
+      max-width: 620px;
+      line-height: 1.7;
+    }
+
+    #hero .hero-meta {
+      margin-top: 28px;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 5px 14px;
+      font-size: .78rem;
+      color: var(--muted);
+    }
+
+    /* ── CONTENT ── */
+    #content { padding: 48px 60px; max-width: 900px; }
+
+    /* ── CHAPTER CARD ── */
+    .chapter {
+      margin-bottom: 56px;
+      scroll-margin-top: 24px;
+    }
+
+    .chapter-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .chapter-num {
+      width: 44px; height: 44px;
+      min-width: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .8rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .chapter h2 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .chapter .chapter-subtitle {
+      font-size: .85rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .chapter-intro {
+      color: #b0b0cc;
+      line-height: 1.8;
+      font-size: .95rem;
+      margin-bottom: 24px;
+    }
+
+    /* ── CONCEPT CARDS ── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      cursor: pointer;
+      transition: all .25s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      opacity: 0;
+      transition: opacity .25s;
+    }
+
+    .card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(124,106,247,.12); }
+    .card:hover::before { opacity: 1; }
+    .card.open { border-color: var(--accent); }
+    .card.open::before { opacity: 1; }
+
+    .card-icon { font-size: 1.5rem; margin-bottom: 10px; }
+    .card-title { font-size: .92rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .card-preview { font-size: .8rem; color: var(--muted); line-height: 1.5; }
+
+    .card-body {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: .84rem;
+      color: #b0b0cc;
+      line-height: 1.75;
+    }
+
+    .card.open .card-body { display: block; }
+
+    /* ── DIAGRAM ── */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin: 20px 0;
+    }
+
+    .diagram-title {
+      font-size: .8rem;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .diagram-flex {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      flex-wrap: wrap;
+    }
+
+    .d-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 20px;
+      text-align: center;
+      min-width: 110px;
+    }
+
+    .d-box .d-label { font-size: .72rem; color: var(--muted); margin-bottom: 4px; }
+    .d-box .d-val { font-size: .9rem; font-weight: 700; color: var(--text); }
+
+    .d-arrow {
+      font-size: 1.4rem;
+      color: var(--accent);
+      padding: 0 10px;
+    }
+
+    .d-equals {
+      font-size: 1.6rem;
+      color: var(--accent2);
+      padding: 0 10px;
+    }
+
+    /* ── TRIAD ── */
+    .triad {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .triad-top { display: flex; justify-content: center; }
+    .triad-bottom { display: flex; gap: 40px; }
+
+    .triad-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 260px;
+    }
+
+    .triad-connector {
+      flex: 1;
+      border-top: 2px dashed var(--border);
+      margin: 0 10px;
+    }
+
+    /* ── ACCORDION ── */
+    .accordion {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+    }
+
+    .acc-item { border-bottom: 1px solid var(--border); }
+    .acc-item:last-child { border-bottom: none; }
+
+    .acc-trigger {
+      width: 100%;
+      background: var(--surface);
+      border: none;
+      padding: 16px 20px;
+      text-align: left;
+      color: var(--text);
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background .2s;
+    }
+
+    .acc-trigger:hover { background: var(--surface2); }
+    .acc-trigger .acc-icon { color: var(--accent); font-size: 1.1rem; transition: transform .3s; }
+    .acc-trigger.open .acc-icon { transform: rotate(45deg); }
+
+    .acc-body {
+      display: none;
+      background: var(--surface2);
+      padding: 18px 20px;
+      font-size: .86rem;
+      color: #b0b0cc;
+      line-height: 1.8;
+    }
+
+    .acc-trigger.open + .acc-body { display: block; }
+
+    /* ── QUIZ ── */
+    .quiz {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+    }
+
+    .quiz h4 {
+      font-size: .9rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .quiz p { font-size: .95rem; font-weight: 600; color: var(--text); margin-bottom: 16px; line-height: 1.5; }
+
+    .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+
+    .quiz-opt {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: .86rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: all .2s;
+      text-align: left;
+    }
+
+    .quiz-opt:hover { border-color: var(--accent); }
+    .quiz-opt.correct { background: rgba(78,204,163,.15); border-color: var(--success); color: var(--success); }
+    .quiz-opt.wrong { background: rgba(247,55,55,.1); border-color: #f73737; color: #f77; }
+    .quiz-opt:disabled { cursor: not-allowed; }
+
+    .quiz-feedback {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: .86rem;
+      display: none;
+    }
+
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: rgba(78,204,163,.12); color: var(--success); border: 1px solid rgba(78,204,163,.3); }
+    .quiz-feedback.bad { background: rgba(247,55,55,.08); color: #f77; border: 1px solid rgba(247,55,55,.3); }
+
+    /* ── EXAMPLE BOX ── */
+    .example {
+      background: rgba(124,106,247,.07);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 16px 20px;
+      margin: 16px 0;
+      font-size: .88rem;
+      color: #c4c0f0;
+      line-height: 1.75;
+    }
+
+    .example strong { color: var(--accent2); }
+
+    /* ── TAG ── */
+    .tag {
+      display: inline-block;
+      background: rgba(124,106,247,.15);
+      color: var(--accent);
+      border-radius: 99px;
+      padding: 3px 10px;
+      font-size: .75rem;
+      font-weight: 600;
+      margin: 2px 2px 2px 0;
+    }
+
+    /* ── MARK DONE BTN ── */
+    .mark-done-btn {
+      margin-top: 18px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 99px;
+      padding: 8px 20px;
+      font-size: .82rem;
+      cursor: pointer;
+      transition: all .25s;
+    }
+
+    .mark-done-btn:hover { border-color: var(--success); color: var(--success); }
+    .mark-done-btn.done { background: rgba(78,204,163,.12); border-color: var(--success); color: var(--success); }
+
+    /* ── DIVIDER ── */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    @media (max-width: 768px) {
+      #sidebar { display: none; }
+      #content { padding: 28px 20px; }
+      #hero { padding: 40px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
+<aside id="sidebar">
+  <div id="sidebar-header">
+    <h1>Semiótica: The Basics</h1>
+    <p>Daniel Chandler — Guia Interativo</p>
+    <div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+    <div id="progress-label">0 de 14 capítulos explorados</div>
+  </div>
+  <nav>
+    <ul id="nav-list">
+      <li><a href="#ch1"  class="nav-link"><span class="nav-num">01</span>Introdução<span class="nav-dot"></span></a></li>
+      <li><a href="#ch2"  class="nav-link"><span class="nav-num">02</span>Signos<span class="nav-dot"></span></a></li>
+      <li><a href="#ch3"  class="nav-link"><span class="nav-num">03</span>Modalidade e Representação<span class="nav-dot"></span></a></li>
+      <li><a href="#ch4"  class="nav-link"><span class="nav-num">04</span>Paradigmas e Sintagmas<span class="nav-dot"></span></a></li>
+      <li><a href="#ch5"  class="nav-link"><span class="nav-num">05</span>Análise Sintagmática<span class="nav-dot"></span></a></li>
+      <li><a href="#ch6"  class="nav-link"><span class="nav-num">06</span>Análise Paradigmática<span class="nav-dot"></span></a></li>
+      <li><a href="#ch7"  class="nav-link"><span class="nav-num">07</span>Denotação, Conotação e Mito<span class="nav-dot"></span></a></li>
+      <li><a href="#ch8"  class="nav-link"><span class="nav-num">08</span>Tropos Retóricos<span class="nav-dot"></span></a></li>
+      <li><a href="#ch9"  class="nav-link"><span class="nav-num">09</span>Códigos<span class="nav-dot"></span></a></li>
+      <li><a href="#ch10" class="nav-link"><span class="nav-num">10</span>Modos de Endereçamento<span class="nav-dot"></span></a></li>
+      <li><a href="#ch11" class="nav-link"><span class="nav-num">11</span>Codificação/Descodificação<span class="nav-dot"></span></a></li>
+      <li><a href="#ch12" class="nav-link"><span class="nav-num">12</span>Intertextualidade<span class="nav-dot"></span></a></li>
+      <li><a href="#ch13" class="nav-link"><span class="nav-num">13</span>Críticas à Semiótica<span class="nav-dot"></span></a></li>
+      <li><a href="#ch14" class="nav-link"><span class="nav-num">14</span>Análise DIY<span class="nav-dot"></span></a></li>
+    </ul>
+  </nav>
+</aside>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<main id="main">
+  <section id="hero">
+    <h2>Semiótica Interativa</h2>
+    <p>Explora todos os capítulos de <em>Semiotics: The Basics</em> de Daniel Chandler — conceitos, exemplos, diagramas e quizzes para consolidares o teu conhecimento.</p>
+    <div class="hero-meta">
+      <span class="badge">📖 14 Capítulos</span>
+      <span class="badge">🧠 Conceitos interativos</span>
+      <span class="badge">✏️ Quizzes por capítulo</span>
+      <span class="badge">Daniel Chandler, 2002</span>
+    </div>
+  </section>
+
+  <div id="content">
+
+    <!-- ══════════ CAP 1 ══════════ -->
+    <section class="chapter" id="ch1">
+      <div class="chapter-header">
+        <div class="chapter-num">01</div>
+        <div>
+          <h2>Introdução à Semiótica</h2>
+          <div class="chapter-subtitle">O que é e para que serve?</div>
+        </div>
+      </div>
+      <p class="chapter-intro">A semiótica é a ciência que estuda os signos e os processos pelos quais atribuímos significado ao mundo. Está presente em tudo: numa palavra, numa imagem, num gesto, numa sirene ou numa bandeira. Chandler abre o livro com uma pergunta simples mas poderosa — o que é um signo? — e explica por que razão a resposta transforma a forma como lemos o mundo.</p>
+
+      <div class="cards">
+        <div class="card" onclick="toggleCard(this)">
+          <div class="card-icon">🔍</div>
+          <div class="card-title">O que é semiótica?</div>
+          <div class="card-preview">Do grego semeion — "signo". A disciplina que estuda como produzimos sentido.</div>
+          <div class="card-body">A semiótica não se preocupa apenas com a linguagem verbal. Analisa qualquer sistema de signos — fotografias, música, moda, arquitetura, gestos. O seu objetivo é revelar como algo vem a "significar" outra coisa dentro de um contexto cultural específico.</div>
+        </div>
+        <div class="card" onclick="toggleCard(this)">
+          <div class="card-icon">🌐</div>
+          <div class="card-title">Saussure vs. Peirce</div>
+          <div class="card-preview">Dois fundadores, duas abordagens distintas.</div>
+          <div class="card-body"><strong>Saussure</strong> via o signo como uma unidade linguística com duas faces — significante e significado — dentro de um sistema social fechado. <strong>Peirce</strong> era um filósofo pragmatista que via o signo como uma relação triádica aberta ao contexto e à interpretação contínua.</div>
+        </div>
+        <div class="card" onclick="toggleCard(this)">
+          <div class="card-icon">🧩</div>
+          <div class="card-title">Semiótica e Cultura</div>
+          <div class="card-preview">Os signos não existem no vácuo — são sempre culturais.</div>
+          <div class="card-body">Um signo só funciona porque existe uma comunidade que partilha as suas convenções. A "caveira" significa perigo numa embalagem ocidental, mas pode ter significados radicalmente diferentes noutras culturas. A semiótica estuda precisamente esses sistemas convencionais.</div>
+        </div>
+      </div>
+
+      <div class="example">
+        <strong>Exemplo concreto:</strong> Quando vês um semáforo vermelho, paras — não porque a cor vermelha tenha algo naturalmente "perigoso", mas porque aprendeste, dentro de um sistema de convenções, que aquele signo significa "stop". Isso é semiótica em ação.
+      </div>
+
+      <button class="mark-done-btn" onclick="markDone(this, 'ch1')">✓ Marcar como estudado</button>
+    </section>
+
+    <hr class="divider">
+
+    <!-- ══════════ CAP 2 ══════════ -->
+    <section class="chapter" id="ch2">
+      <div class="chapter-header">
+        <div class="chapter-num">02</div>
+        <div>
+          <h2>Signos</h2>
+          <div class="chapter-subtitle">Ícones, Índices e Símbolos</div>
+        </div>
+      </div>
+      <p class="chapter-intro">Este é o capítulo central do livro. Chandler apresenta os modelos de signo de Saussure e Peirce em detalhe, e introduz a classificação tripartida de Peirce — ícone, índice e símbolo — que se tornou a ferramenta analítica mais usada na semiótica aplicada.</p>
+
+      <div class="diagram">
+        <div class="diagram-title">Modelo Diádico de Saussure</div>
+        <div class="diagram-flex">
+          <div class="d-box"><div class="d-label">Significante</div><div class="d-val">Forma / Som</div></div>
+          <div class="d-equals">⟷</div>
+          <div class="d-box"><div class="d-label">Significado</div><div class="d-val">Conceito Mental</div></div>
+          <div class="d-equals">=</div>
+          <div class="d-box" style="background:rgba(124,106,247,.1); border-color:var(--accent)"><div class="d-label">Signo</div><div class="d-val" style="color:var(--accent)">Unidade</div></div>
+        </div>
+      </div>
+
+      <div class="diagram">
+        <div class="diagram-title">Modelo Triádico de Peirce</div>
+        <div class="diagram-flex" style="flex-direction:column; gap:8px">
+          <div class="d-box" style="background:rgba(224,108,255,.08); border-color:var(--accent2)"><div class="d-label">Representamen</div><div class="d-val">O Signo em si</div></div>
+          <div style="display:flex; gap:40px; margin-top:6px">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:6px">
+              <div class="d-arrow">↙</div>
+              <div class="d-box"><div class="d-label">Objeto</div><div class="d-val">O Referente</div></div>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:6px">
+              <div class="d-arrow">↘</div>
+              <div class="d-box"><div class="d-label">Interpretante</div><div class="d-val">O Significado gerado</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="acc-item">
+          <button class="acc-trigger" onclick="toggleAcc(this)">🖼️ Ícone — semelhança com o objeto <span class="acc-icon">+</span></button>
+          <div class="acc-body">Um ícone assemelha-se fisicamente ao que representa. <strong>Exemplos:</strong> uma fotografia de um gato é ícone do gato; um mapa é ícone do território; um retrato é ícone da pessoa. A semelhança pode ser visual, sonora ou estrutural. As onomatopeias (ex: "miau") são ícones sonoros.</div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-trigger" onclick="toggleAcc(this)">👆 Índice — ligação causal ou existencial <span class="acc-icon">+</span></button>
+          <div class="acc-body">Um índice não se parece com o que representa, mas está ligado a ele por causalidade ou contiguidade física. <strong>Exemplos:</strong> fumo é índice de fogo; pegadas na areia são índice de quem passou; a febre é índice de doença; o termómetro é um índice da temperatura. Os índices "apontam" para algo.</div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-trigger" onclick="toggleAcc(this)">🏳️ Símbolo — relação puramente convencional <span class="acc-icon">+</span></button>
+          <div class="acc-body">Um símbolo não tem ligação natural nem causal com o que representa — a relação é arbitrária e estabelecida por convenção social. <strong>Exemplos:</strong> a palavra "dog" para representar o animal; uma bandeira nacional; o sinal de paz ☮; o número "13" como símbolo de azar. Mudam com a cultura e a época.</div>
+        </div>
+      </div>
+
+      <div class="quiz" id="quiz2">
+        <h4>🧠 Quiz Rápido</h4>
+        <p>Uma fotografia de fumo a sair de uma fábrica é, em relação ao problema ambiental que representa, principalmente um:</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer(this, false, 'quiz2', 'Quase! A fotografia é ícone do fumo em si, mas em relação à poluição/problema ambiental, funciona como índice — aponta para uma causa subjacente.')">Ícone</button>
+          <button class="quiz-opt" onclick="answer(this, true, 'quiz2', 'Correto! O fumo é índice de atividade industrial e de poluição — há uma ligação causal real entre os dois.')">Índice</button>
+          <button class="quiz-opt" onclick="answer(this, false, 'quiz2', 'Não. Um símbolo seria se a relação fosse puramente convencional e arbitrária, sem ligação real.')">Símbolo</button>
+        </div>
+        <div class="quiz-feedback" id="quiz2-feedback"></div>
+      </div>
+
+      <button class="mark-done-btn" onclick="markDone(this, 'ch2')">✓ Marcar como estudado</button>
+    </section>
+
+    <hr class="divider">
+
+    <!-- ══════════ CAP 3 ══════════ -->
+    <section class="chapter" id="ch3">
+      <div class="chapter-header">
+        <div class="chapter-num">03</div>
+        <div>
+          <h2>Modalidade e Representação</h2>
+          <div class="chapter-subtitle">Quão "real" parece um signo?</div>
+        </div>
+      </div>
+      <p class="chapter-intro">Chandler explora aqui a ideia de <em>modalidade</em> — o grau de "realismo" que atribuímos a uma representação. Uma fotografia parece mais "real" do que um desenho animado, mas ambos são representações construídas. A modalidade é sempre uma questão de convenção cultural, não de natureza.</p>
+
+      <div class="cards">
+        <div class="card" onclick="toggleCard(this)">
+          <div class="card-icon">📺</div>
+          <div class="card-title">Alta Modalidade</div>
+          <div class="card-preview">Representações que parecem muito próximas da realidade.</div>
+          <div class="card-body">Uma fotografia documental, um documentário filmado com câmara ao ombro, uma gravação de áudio ambiente — estas têm alta modalidade porque o código de representação está próximo da experiência direta. Contudo, continuam a ser construções.</div>
+        </div>
+        <div class="card" onclick="toggleCard(this)">
+          <div class="card-icon">🎨</div>
+          <div class="card-title">Baixa Modalidade</div>
+          <div class="card-preview">Representações claramente distantes da realidade perceptiva.</div>
+          <div class="card-body">Um diagrama científico, uma caricatura, um emoticon 😊 — têm baixa modalidade visual. Mas isso não as torna menos eficazes: um mapa (baixa modalidade) pode ser mais útil do que uma fotografia aérea (alta modalidade) para encontrar um endereço.</div>
+        </div>
+        <div class="card" onclick="toggleCard(this)">
+          <div class="card-icon">🎭</div>
+          <div class="card-title">Modalidade é Cultural</div>
+          <div class="card-preview">O que parece "real" depende do contexto e da audiência.</div>
+          <div class="card-body">Para uma criança habituada a desenhos animados, um cartoon pode ter alta modalidade. Para um cientista, um gráfico pode parecer mais "real" do que uma foto. A avaliação da modalidade muda com a literacia visual e o contexto cultural da audiência.</div>
+        </div>
+      </div>
+
+      <div class="example">
+        <strong>Exemplo:</strong> A fotografia de imprensa tem alta modalidade — parece capturar "o que realmente aconteceu". Mas o fotógrafo escolhe o ângulo, o momento, o enquadramento. A semiótica revela que toda a representação é uma construção.
+      </div>
+      <button class="mark-done-btn" onclick="markDone(this, 'ch3')">✓ Marcar como estudado</button>
+    </section>
+
+    <hr class="divider">
+
+    <!-- ══════════ CAP 4 ══════════ -->
+    <section class="chapter" id="ch4">
+      <div class="chapter-header">
+        <div class="chapter-num">04</div>
+        <div>
+          <h2>Paradigmas e Sintagmas</h2>
+          <div class="chapter-subtitle">Escolha vs. Combinação</div>
+        </div>
+      </div>
+      <p class="chapter-intro">Dois eixos fundamentais organizam qualquer sistema de signos: o eixo paradigmático (o que poderia estar aqui?) e o eixo sintagmático (como os signos se combinam em sequência?). Esta distinção, de origem saussureana, é uma das ferramentas analíticas mais poderosas da semiótica.</p>
+
+      <div class="diagram">
+        <div class="diagram-title">Os dois eixos da significação</div>
+        <div style="overflow-x:auto">
+          <table style="width:100%; border-collapse:collapse; font-size:.86rem;">
+            <thead>
+              <tr style="background:var(--surface2)">
+                <th style="padding:12px 16px; text-align:left; color:var(--muted); border-bottom:1px solid var(--border)"></th>
+                <th style="padding:12px 16px; text-align:left; color:var(--accent); border-bottom:1px solid var(--border)">Sintagma (horizontal)</th>
+                <th style="padding:12px 16px; text-align:left; color:var(--accent2); border-bottom:1px solid var(--border)">Paradigma (vertical)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:12px 16px; color:var(--muted)">Tipo</td>
+                <td style="padding:12px 16px">Combinação / Sequência</td>
+                <td style="padding:12px 16px">Seleção / Substituição</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:12px 16px; color:var(--muted)">Pergunta</td>
+                <td style="padding:12px 16px"><em>Como se combina com outros signos?</em></td>
+                <td style="padding:12px 16px"><em>Que outros signos poderiam estar aqui?</em></td>
+              </tr>
+              <tr>
+                <td style="padding:12px 16px; color:var(--muted)">Exemplo</td>
+                <td style="padding:12px 16px">"O gato come peixe" — sequência de signos</td>
+                <td style="padding:12px 16px">Em vez de "gato" poderia estar "cão", "rato"…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="example">
+        <strong>Na moda:</strong> Uma roupa é um sintagma (combinação de peças num outfit). Cada peça pertence a um paradigma (em vez desta camisola, poderia estar outra). A análise semiótica da moda é, no fundo, a leitura destes dois eixos em simultâneo.
+      </div>
+      <button class="mark-done-btn" onclick="markDone(this, 'ch4')">✓ Marcar como estudado</button>
+    </section>
+
+    <hr class="divider">
+
+    <!-- ══════════ CAP 5 ══════════ -->
+    <section class="chapter" id="ch5">
+      <div class="chapter-header">
+        <div class="chapter-num">05</div>
+        <div>
+          <h2>Análise Sintagmática</h2>
+          <div class="chapter-subtitle">Como os signos se encadeiam para narrar</div>
+        </div>
+      </div>
+      <p class="chapter-intro">A análise sintagmática examina a estrutura sequencial de um texto — a ordem em que os signos aparecem e como essa ordem produz sentido. Chandler aplica este conceito à narrativa, à publicidade, ao cinema e à linguagem verbal.</p>
+
+      <div class="cards">
+        <div class="card" onclick="toggleCard(this)">
+          <div class="card-icon">🎬</div>
+          <div class="card-title">Sintagmas no Cinema</div>
+          <div class="card-preview">A montagem é um sintagma visual.</div>
+          <div class="card-body">A ordem dos planos num filme cria sentido que nenhum plano isolado teria. Plano de uma mulher a sorrir → plano de uma criança = ternura materna. O mesmo plano da mulher seguido de um plano de dinheiro pode criar leituras completamente diferentes. O sintagma é sempre relacional.</div>
+        </div>
+        <div class="card" onclick="toggleCard(this)">
+          <div class="card-icon">📰</div>
+          <div class="card-title">Sintagmas na Narrativa</div>
+          <div class="card-preview">Propp e a estrutura dos contos populares.</div>
+          <div class="card-body">Vladimir Propp identificou que os contos populares russos seguem sintagmas narrativos recorrentes: herói, vilão, tarefa, recompensa. A análise sintagmática de Chandler, influenciada por Propp, mostra que a narrativa é uma forma de sintagma cultural.</div>
+        </div>
+        <div class="card" onclick="toggleCard(this)">
+          <div class="card-icon">📢</div>
+          <div class="card-title">Sintagmas na Publicidade</div>
+          <div class="card-preview">A sequência importa tanto quanto os elementos.</div>
+          <div class="card-body">Num anúncio: problema → produto → solução. Esta sequência sintagmática é tão convencional que quando é subvertida (o produto aparece antes do problema), cria estranheza deliberada. A publicidade explora e joga com sintagmas esperados.</div>
+        </div>
+      </div>
+      <button class="mark-done-btn" onclick="markDone(this, 'ch5')">✓ Marcar como estudado</button>
+    </section>
+
+    <hr class="divider">
+
+    <!-- ══════════ CAP 6 ══════════ -->
+    <section class="chapter" id="ch6">
+      <div class="chapter-header">
+        <div class="chapter-num">06</div>
+        <div>
+          <h2>Análise Paradigmática</h2>
+          <div class="chapter-subtitle">As escolhas que revelam os valores</div>
+        </div>
+      </div>
+      <p class="chapter-intro">Se a análise sintagmática lê o que está presente, a análise paradigmática questiona o que foi excluído — e porquê. As escolhas de um produtor de texto (jornalista, realizador, publicitário) revelam sistemas de valores, ideologias e visões do mundo.</p>
+
+      <div class="accordion">
+        <div class="acc-item">
+          <button class="acc-trigger" onclick="toggleAcc(this)">🗞️ Na linguagem jornalística <span class="acc-icon">+</span></button>
+          <div class="acc-body">Escrever "manifestantes" vs. "desordeiros" vs. "ativistas" para o mesmo grupo de pessoas são escolhas paradigmáticas. Cada opção vem de um conjunto diferente de signos disponíveis no paradigma da língua portuguesa, e cada uma constrói uma realidade diferente. A análise paradigmática revela o enquadramento ideológico do texto.</div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-trigger" onclick="toggleAcc(this)">📸 Na fotografia e no design <span class="acc-icon">+</span></button>
+          <div class="acc-body">Fotografar uma pessoa de baixo para cima (ângulo picado invertido) em vez de ao nível dos olhos é uma escolha paradigmática. Usar a cor vermelha em vez de azul num cartaz político é uma escolha paradigmática. Cada decisão exclui alternativas e carrega significados culturais específicos.</div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-trigger" onclick="toggleAcc(this)">🎵 Na música <span class="acc-icon">+</span></button>
+          <div class="acc-body">Escolher o modo menor em vez de maior, ou usar um instrumento de corda em vez de sopro, são seleções paradigmáticas que ativam convenções emocionais e culturais. A análise paradigmática da música questiona por que razão determinados sons são associados a determinados estados emocionais.</div>
+        </div>
+      </div>
+
+      <div class="quiz" id="quiz6">
+        <h4>🧠 Quiz Rápido</h4>
+        <p>Um jornalista descreve a mesma ação como "intervenção militar" em vez de "invasão". A análise semiótica que examina esta escolha de vocabulário é:</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer(this, false, 'quiz6', 'Não — a análise sintagmática examina a sequência e combinação de signos, não as escolhas entre alternativas.')">Análise Sintagmática</button>
+          <button class="quiz-opt" onclick="answer(this, true, 'quiz6', 'Exato! A análise paradigmática examina as escolhas entre alternativas disponíveis no mesmo "lugar" do texto — aqui, a escolha entre dois termos que descrevem o mesmo evento.')">Análise Paradigmática</button>
+          <button class="quiz-opt" onclick="answer(this, false, 'quiz6', 'Não exatamente — embora a conotação esteja envolvida, a ferramenta analítica específica que examina a seleção entre alternativas é a paradigmática.')">Análise Conotativa</button>
+        </div>
+        <div class="quiz-feedback" id="quiz6-feedback"></div>
+      </div>
+      <button class="mark-done-btn" onclick="markDone(this, 'ch6')">✓ Marcar como estudado</button>
+    </section>
+
+    <hr class="divider">
+
+    <!-- ══════════ CAP 7 ══════════ -->
+    <section class="chapter" id="ch7">
+      <div class="chapter-header">
+        <div class="chapter-num">07</div>
+        <div>
+          <h2>Denotação, Conotação e Mito</h2>
+          <div class="chapter-subtitle">Barthes e os níveis ocultos do significado</div>
+        </div>
+      </div>
+      <p class="chapter-intro">Chandler apresenta aqui a contribuição fundamental de Roland Barthes: a ideia de que os signos operam em dois níveis simultâneos — o literal (denotação) e o cultural/ideológico (conotação) — e que quando uma conotação se naturaliza, nasce o mito.</p>
+
+      <div class="diagram">
+        <div class="diagram-title">Níveis de Significação (Barthes)</div>
+        <div style="display:flex; flex-direction:column; gap:10px">
+          <div style="background:rgba(78,204,163,.08); border:1px solid rgba(78,204,163,.3); border-radius:10px; padding:14px 18px">
+            <div style="font-size:.72rem; color:var(--success); text-transform:uppercase; letter-spacing:.08em; margin-bottom:4px">1º Nível — Denotação</div>
+            <div style="font-size:.9rem; color:var(--text)">O significado literal, imediato e descritivo. <em>"Uma rosa vermelha"</em> → flor, pétalas vermelhas, espinhos.</div>
+          </div>
+          <div style="text-align:center; color:var(--muted); font-size:1.2rem">↓</div>
+          <div style="background:rgba(124,106,247,.08); border:1px solid rgba(124,106,247,.3); border-radius:10px; padding:14px 18px">
+            <div style="font-size:.72rem; color:var(--accent); text-transform:uppercase; letter-spacing:.08em; margin-bottom:4px">2º Nível — Conotação</div>
+            <div style="font-size:.9rem; color:var(--text)">Significados culturais e emocionais associados. <em>"Rosa vermelha"</em> → amor romântico, paixão, Dia de S. Valentim.</div>
+          </div>
+          <div style="text-align:center; color:var(--muted); font-size:1.2rem">↓</div>
+          <div style="background:rgba(224,108,255,.08); border:1px solid rgba(224,108,255,.3); border-radius:10px; padding:14px 18px">
+            <div style="font-size:.72rem; color:var(--accent2); text-transform:uppercase; letter-spacing:.08em; margin-bottom:4px">3º Nível — Mito</div>
+            <div style="font-size:.9rem; color:var(--text)">Quando a conotação se naturaliza e parece óbvia, universal, inevitável. <em>"Claro que rosa = amor, sempre foi assim"</em> — mas não, é uma construção cultural histórica.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="example">
+        <strong>Exemplo de mito barthesiano:</strong> A publicidade de refrigerantes que associa a bebida a jovens em festa na praia. A denotação é simples (pessoas bebem). A conotação é juventude, liberdade, diversão. O mito é a ideia naturalizada de que aquele produto "é" a juventude — como se fosse uma verdade natural e não uma construção de marketing.
+      </div>
+      <button class="mark-done-btn" onclick="markDone(this, 'ch7')">✓ Marcar como estudado</button>
+    </section>
+
+    <hr class="divider">
+
+    <!-- ══════════ CAP 8 ══════════ -->
+    <section class="chapter" id="ch8">
+      <div class="chapter-header">
+        <div class="chapter-num">08</div>
+        <div>
+          <h2>Tropos Retóricos</h2>
+          <div class="chapter-subtitle">Metáfora, Metonímia e o poder das figuras</div>
+        </div>
+      </div>
+      <p class="chapter-intro">Chandler analisa as figuras retóricas — especialmente a metáfora e a metonímia — como formas fundamentais de organização do pensamento e da representação. Não são apenas ornamentos literários: estruturam a forma como percebemos e comunicamos a realidade.</p>
+
+      <div class="cards">
+        <div class="card" onclick="toggleCard(this)">
+          <div class="card-icon">🔄</div>
+          <div class="card-title">Metáfora</div>
+          <div class="card-preview">Substituição por semelhança — eixo paradigmático.</div>
+          <div class="card-body">A metáfora substitui um signo por outro com base numa semelhança percebida. "O tempo é dinheiro" — tempo e dinheiro não são literalmente a mesma coisa, mas partilham a propriedade de serem recursos escassos. A metáfora opera no eixo paradigmático: escolhe um signo em vez de outro.</div>
+        </div>
+        <div class="card" onclick="toggleCard(this)">
+          <div class="card-icon">🔗</div>
+          <div class="card-title">Metonímia</div>
+          <div class="card-preview">Substituição por contiguidade — eixo sintagmático.</div>
+          <div class="card-body">A metonímia usa um elemento associado (contíguo) em vez do elemento em si. "A Coroa decidiu" (em vez de "o rei"). "Hollywood fez um bom ano" (em vez de "a indústria cinematográfica americana"). Opera no eixo sintagmático — usa uma parte pelo todo, ou o continente pelo conteúdo.</div>
+        </div>
+        <div class="card" onclick="toggleCard(this)">
+          <div class="card-icon">📷</div>
+          <div class="card-title">Tropos Visuais</div>
+          <div class="card-preview">Metáforas e metonímias na publicidade e no cinema.</div>
+          <div class="card-body">Na publicidade, um carro em frente a uma mansão usa metonímia (a mansão é contígua ao estilo de vida rico). Um perfume anunciado ao lado de uma celebridade usa metáfora visual (o perfume "é" o glamour). A análise de tropos visuais é uma das aplicações mais ricas da semiótica.</div>
+        </div>
+      </div>
+      <button class="mark-done-btn" onclick="markDone(this, 'ch8')">✓ Marcar como estudado</button>
+    </section>
+
+    <hr class="divider">
+
+    <!-- ══════════ CAP 9 ══════════ -->
+    <section class="chapter" id="ch9">
+      <div class="chapter-header">
+        <div class="chapter-num">09</div>
+        <div>
+          <h2>Códigos</h2>
+          <div class="chapter-subtitle">As regras partilhadas que tornam a comunicação possível</div>
+        </div>
+      </div>
+      <p class="chapter-intro">Um código é um sistema de convenções partilhadas que define como os signos se combinam e como devem ser interpretados. Sem códigos, a comunicação seria impossível. Chandler mostra como os códigos são sempre sociais, históricos e mutáveis.</p>
+
+      <div class="accordion">
+        <div class="acc-item">
+          <button class="acc-trigger" onclick="toggleAcc(this)">🧾 Códigos Sociais <span class="acc-icon">+</span></button>
+          <div class="acc-body">Regras de comportamento, vestuário, linguagem corporal. Apertar a mão, cumprimentar com beijo, inclinar a cabeça — são todos códigos sociais. Variam enormemente entre culturas e épocas, mostrando que o que parece "natural" é sempre codificado.</div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-trigger" onclick="toggleAcc(this)">🎞️ Códigos Estéticos e de Género <span class="acc-icon">+</span></button>
+          <div class="acc-body">O "happy ending" no cinema clássico de Hollywood é um código de género. A câmara lenta nas cenas de amor, a música intensa nos momentos de clímax — são convenções que o público reconhece. Saber o código do "filme de terror" permite antecipar o que vai acontecer.</div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-trigger" onclick="toggleAcc(this)">🧠 Códigos Interpretativos <span class="acc-icon">+</span></button>
+          <div class="acc-body">Os códigos não são apenas de produção — são também de leitura. O mesmo texto pode ser lido com diferentes códigos: um poema pode ser lido com um código literário, psicanalítico, histórico ou político. O código que o leitor ativa determina o significado que produz.</div>
+        </div>
+      </div>
+
+      <div class="example">
+        <strong>Exemplo:</strong> A cor de luto varia culturalmente — branco no Japão, preto no Ocidente, roxo em alguns contextos cristãos. Usar a cor "errada" num funeral mostra que violaste um código social sem perceber — e a reação das pessoas revela o quão poderoso esse código é.
+      </div>
+      <button class="mark-done-btn" onclick="markDone(this, 'ch9')">✓ Marcar como estudado</button>
+    </section>
+
+    <hr class="divider">
+
+    <!-- ══════════ CAP 10 ══════════ -->
+    <section class="chapter" id="ch10">
+      <div class="chapter-header">
+        <div class="chapter-num">10</div>
+        <div>
+          <h2>Modos de Endereçamento</h2>
+          <div class="chapter-subtitle">A quem fala o texto? Como nos posiciona?</div>
+        </div>
+      </div>
+      <p class="chapter-intro">Chandler examina como os textos "constroem" o seu leitor ou espectador ideal — o chamado <em>leitor implícito</em>. Todo o texto pressupõe quem o vai receber e constrói mecanismos para o posicionar de uma determinada forma.</p>
+
+      <div class="cards">
+        <div class="card" onclick="toggleCard(this)">
+          <div class="card-icon">👁️</div>
+          <div class="card-title">O Leitor Implícito</div>
+          <div class="card-preview">O texto cria uma posição para o leitor "ideal".</div>
+          <div class="card-body">Um anúncio de perfume masculino que usa um modelo musculado pressupõe um leitor que aspira a esse ideal. A câmara num videojogo posiciona-te como o protagonista. O texto da notícia usa "nós" para te incluir numa determinada comunidade. Em todos os casos, o texto construiu um leitor antes de chegares.</div>
+        </div>
+        <div class="card" onclick="toggleCard(this)">
+          <div class="card-icon">💬</div>
+          <div class="card-title">Interpelação (Althusser)</div>
+          <div class="card-preview">Os textos "chamam-nos" a assumir uma identidade.</div>
+          <div class="card-body">Louis Althusser chamou "interpelação" ao processo pelo qual uma ideologia nos convoca para um determinado sujeito. "Tu, cidadão responsável, sabe que..." é uma interpelação. Ao responderes ao texto, estás a aceitar (implicitamente) a identidade que ele te propõe.</div>
+        </div>
+        <div class="card" onclick="toggleCard(this)">
+          <div class="card-icon">🪞</div>
+          <div class="card-title">Olhar e Poder</div>
+          <div class="card-preview">Quem olha e quem é olhado — relações de poder.</div>
+          <div class="card-body">Laura Mulvey desenvolveu o conceito de "male gaze" — o cinema clássico de Hollywood posiciona o espectador como masculino e a personagem feminina como objeto de olhar. O modo de endereçamento visual reproduz e naturaliza relações de poder.</div>
+        </div>
+      </div>
+      <button class="mark-done-btn" onclick="markDone(this, 'ch10')">✓ Marcar como estudado</button>
+    </section>
+
+    <hr class="divider">
+
+    <!-- ══════════ CAP 11 ══════════ -->
+    <section class="chapter" id="ch11">
+      <div class="chapter-header">
+        <div class="chapter-num">11</div>
+        <div>
+          <h2>Codificação e Descodificação</h2>
+          <div class="chapter-subtitle">Stuart Hall e a leitura negociada</div>
+        </div>
+      </div>
+      <p class="chapter-intro">Stuart Hall revolucionou os estudos dos media ao mostrar que os significados não são simplesmente "transmitidos" de emissor para recetor. A codificação (produção) e a descodificação (leitura) são processos separados, com lógicas distintas.</p>
+
+      <div class="diagram">
+        <div class="diagram-title">Posições de Leitura segundo Stuart Hall</div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="background:rgba(78,204,163,.08); border:1px solid rgba(78,204,163,.3); border-radius:10px; padding:14px 18px; display:flex; align-items:flex-start; gap:12px">
+            <div style="font-size:1.4rem">✅</div>
+            <div><div style="font-weight:700; color:var(--success); margin-bottom:4px">Leitura Dominante (Preferencial)</div><div style="font-size:.86rem; color:#b0b0cc">O leitor aceita o significado codificado pelo produtor. Identifica-se com a posição para a qual o texto foi construído.</div></div>
+          </div>
+          <div style="background:rgba(247,183,49,.06); border:1px solid rgba(247,183,49,.3); border-radius:10px; padding:14px 18px; display:flex; align-items:flex-start; gap:12px">
+            <div style="font-size:1.4rem">↔️</div>
+            <div><div style="font-weight:700; color:var(--warn); margin-bottom:4px">Leitura Negociada</div><div style="font-size:.86rem; color:#b0b0cc">O leitor aceita partes do significado mas recusa outras, adaptando-o à sua própria experiência e posição social.</div></div>
+          </div>
+          <div style="background:rgba(247,55,55,.06); border:1px solid rgba(247,55,55,.2); border-radius:10px; padding:14px 18px; display:flex; align-items:flex-start; gap:12px">
+            <div style="font-size:1.4rem">❌</div>
+            <div><div style="font-weight:700; color:#f77; margin-bottom:4px">Leitura Oposicional</div><div style="font-size:.86rem; color:#b0b0cc">O leitor compreende o significado preferencial, mas recusa-o totalmente e lê o texto "contra o fio" — muitas vezes com consciência crítica.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="example">
+        <strong>Exemplo:</strong> Um noticiário apresenta uma greve como "perturbação do trânsito" (codificação dominante). Um trabalhador sindicalizado pode fazer uma leitura negociada (entende a perturbação mas justifica a greve). Um ativista laboral faz uma leitura oposicional: reconhece o enquadramento negativo e critica-o ativamente.
+      </div>
+      <button class="mark-done-btn" onclick="markDone(this, 'ch11')">✓ Marcar como estudado</button>
+    </section>
+
+    <hr class="divider">
+
+    <!-- ══════════ CAP 12 ══════════ -->
+    <section class="chapter" id="ch12">
+      <div class="chapter-header">
+        <div class="chapter-num">12</div>
+        <div>
+          <h2>Intertextualidade</h2>
+          <div class="chapter-subtitle">Nenhum texto existe sozinho</div>
+        </div>
+      </div>
+      <p class="chapter-intro">Chandler desenvolve o conceito de intertextualidade — a ideia de que todo o texto é atravessado por outros textos, que o precede, citam, parodiam ou respondem. Cunhado por Julia Kristeva a partir de Bakhtin, este conceito transforma a forma como entendemos a autoria e o significado.</p>
+
+      <div class="cards">
+        <div class="card" onclick="toggleCard(this)">
+          <div class="card-icon">📚</div>
+          <div class="card-title">Citação e Alusão</div>
+          <div class="card-preview">Referências explícitas ou implícitas a outros textos.</div>
+          <div class="card-body">Uma série de televisão que usa a música de Psych de Hitchcock numa cena de tensão está a fazer intertextualidade. O espectador que reconhece a referência tem uma experiência diferente de quem não a reconhece. O significado depende da biblioteca cultural do recetor.</div>
+        </div>
+        <div class="card" onclick="toggleCard(this)">
+          <div class="card-icon">😂</div>
+          <div class="card-title">Paródia e Pastiche</div>
+          <div class="card-preview">Reescrita crítica ou lúdica de textos anteriores.</div>
+          <div class="card-body">A paródia reescreve um texto com intenção crítica ou humorística (exige que o receptor reconheça o original). O pastiche imita o estilo sem intenção crítica clara. Ambos são formas de intertextualidade que revelam como os textos "falam uns com os outros".</div>
+        </div>
+        <div class="card" onclick="toggleCard(this)">
+          <div class="card-icon">🌐</div>
+          <div class="card-title">Intertextualidade na Era Digital</div>
+          <div class="card-preview">Memes, remixes e hiperligações.</div>
+          <div class="card-body">Na cultura digital, a intertextualidade é ubíqua e instantânea. Um meme é uma forma altamente intertextual: usa um template visual reconhecível e adapta-o a um novo contexto. O "remix" cultural é a intertextualidade democratizada.</div>
+        </div>
+      </div>
+
+      <div class="quiz" id="quiz12">
+        <h4>🧠 Quiz Rápido</h4>
+        <p>Um anúncio de automóvel que usa deliberadamente a mesma música e paleta de cores de um filme de James Bond para evocar espionagem e luxo é um exemplo de:</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer(this, false, 'quiz12', 'Não — a análise sintagmática examina a sequência dos elementos do próprio texto, não a referência a outros textos.')">Análise Sintagmática</button>
+          <button class="quiz-opt" onclick="answer(this, false, 'quiz12', 'Não — a modalidade refere-se ao grau de realismo percebido, não às referências a outros textos.')">Modalidade</button>
+          <button class="quiz-opt" onclick="answer(this, true, 'quiz12', 'Correto! O anúncio estabelece uma referência deliberada a outro texto (James Bond) para ativar as suas conotações. Isso é intertextualidade.')">Intertextualidade</button>
+        </div>
+        <div class="quiz-feedback" id="quiz12-feedback"></div>
+      </div>
+      <button class="mark-done-btn" onclick="markDone(this, 'ch12')">✓ Marcar como estudado</button>
+    </section>
+
+    <hr class="divider">
+
+    <!-- ══════════ CAP 13 ══════════ -->
+    <section class="chapter" id="ch13">
+      <div class="chapter-header">
+        <div class="chapter-num">13</div>
+        <div>
+          <h2>Críticas e Forças da Semiótica</h2>
+          <div class="chapter-subtitle">O que a semiótica pode e não pode fazer</div>
+        </div>
+      </div>
+      <p class="chapter-intro">Num gesto de honestidade intelectual, Chandler dedica espaço tanto às críticas que foram feitas à semiótica como às suas contribuições genuínas. Compreender os limites de uma metodologia é tão importante quanto dominar as suas ferramentas.</p>
+
+      <div class="cards">
+        <div class="card" onclick="toggleCard(this)">
+          <div class="card-icon">⚠️</div>
+          <div class="card-title">Crítica: Hermetismo</div>
+          <div class="card-preview">A semiótica pode tornar-se circular e opaca.</div>
+          <div class="card-body">Uma das críticas mais frequentes é que a semiótica desenvolve uma terminologia tão densa que se torna inacessível — e que as suas análises por vezes confirmam o que o analista já sabia antes de começar. O risco do hermetismo é real: a teoria pode substituir a análise em vez de a servir.</div>
+        </div>
+        <div class="card" onclick="toggleCard(this)">
+          <div class="card-icon">⚠️</div>
+          <div class="card-title">Crítica: Excesso de Interpretação</div>
+          <div class="card-preview">Nem tudo é um signo carregado de ideologia.</div>
+          <div class="card-body">Umberto Eco alertou para o "excesso interpretativo" — a tendência para ver camadas de significado onde talvez não existam. Uma análise semiótica pode tornar-se paranoica se não tiver critérios de controlo. Às vezes "uma rosa é uma rosa é uma rosa" (Gertrude Stein).</div>
+        </div>
+        <div class="card" onclick="toggleCard(this)">
+          <div class="card-icon">✅</div>
+          <div class="card-title">Força: Desnaturalização</div>
+          <div class="card-preview">A semiótica revela o construído no aparentemente natural.</div>
+          <div class="card-body">O maior contributo da semiótica é mostrar que o que parece óbvio, natural ou inevitável é, na realidade, construído — histórica, cultural e ideologicamente. Esta capacidade de desnaturalização tem implicações políticas e emancipatórias profundas.</div>
+        </div>
+        <div class="card" onclick="toggleCard(this)">
+          <div class="card-icon">✅</div>
+          <div class="card-title">Força: Transversalidade</div>
+          <div class="card-preview">Aplica-se a qualquer sistema de signos.</div>
+          <div class="card-body">A semiótica é uma das poucas disciplinas genuinamente transdisciplinares: pode analisar publicidade, literatura, arquitetura, moda, música, gestos, ritual, ciência. Esta transversalidade torna-a uma ferramenta única nas ciências humanas e sociais.</div>
+        </div>
+      </div>
+      <button class="mark-done-btn" onclick="markDone(this, 'ch13')">✓ Marcar como estudado</button>
+    </section>
+
+    <hr class="divider">
+
+    <!-- ══════════ CAP 14 ══════════ -->
+    <section class="chapter" id="ch14">
+      <div class="chapter-header">
+        <div class="chapter-num">14</div>
+        <div>
+          <h2>Análise Semiótica DIY</h2>
+          <div class="chapter-subtitle">Como fazer a tua própria análise</div>
+        </div>
+      </div>
+      <p class="chapter-intro">Chandler termina o livro com um guia prático para realizar uma análise semiótica. Aqui reunimos esse processo num formato interativo — um checklist metodológico que podes usar na tua própria análise.</p>
+
+      <div class="accordion">
+        <div class="acc-item">
+          <button class="acc-trigger" onclick="toggleAcc(this)">1️⃣ Escolhe e descreve o teu texto <span class="acc-icon">+</span></button>
+          <div class="acc-body">Seleciona um objeto de análise (anúncio, fotografia, cena de filme, capa de revista, etc.). Descreve-o objetivamente — o que está literalmente presente. Esta é a base denotativa da tua análise. Não interpretes ainda; descreve.</div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-trigger" onclick="toggleAcc(this)">2️⃣ Identifica os signos e classifica-os <span class="acc-icon">+</span></button>
+          <div class="acc-body">Identifica os principais signos presentes. Classifica-os segundo Peirce: são ícones, índices ou símbolos? Que significante corresponde a que significado? Há signos que operam em múltiplas categorias simultaneamente?</div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-trigger" onclick="toggleAcc(this)">3️⃣ Analisa sintagma e paradigma <span class="acc-icon">+</span></button>
+          <div class="acc-body">Como os signos se organizam em sequência? (sintagma) Que escolhas foram feitas e que alternativas foram excluídas? (paradigma) As escolhas paradigmáticas são frequentemente as mais reveladoras do ponto de vista ideológico.</div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-trigger" onclick="toggleAcc(this)">4️⃣ Explora denotação e conotação <span class="acc-icon">+</span></button>
+          <div class="acc-body">Distingue o que é dito (denotação) do que é evocado (conotação). Identifica os sistemas de valores, crenças e ideologias que as conotações mobilizam. Há algum mito barthesiano operativo — uma conotação que se apresenta como natureza?</div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-trigger" onclick="toggleAcc(this)">5️⃣ Identifica códigos e modo de endereçamento <span class="acc-icon">+</span></button>
+          <div class="acc-body">Que códigos (visuais, narrativos, sociais, ideológicos) são ativados? Para que tipo de leitor/espectador foi construído o texto? Quem é o leitor implícito? O texto interpela alguma identidade específica?</div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-trigger" onclick="toggleAcc(this)">6️⃣ Contextualiza e critica <span class="acc-icon">+</span></button>
+          <div class="acc-body">Situa o texto no seu contexto histórico, social e cultural. Considera as relações de poder que o texto reproduz ou desafia. Lembra que a tua análise é também uma leitura — posicionada, parcial, falível. A transparência sobre os teus pressupostos é parte da boa prática semiótica.</div>
+        </div>
+      </div>
+
+      <div class="example">
+        <strong>Dica final de Chandler:</strong> A análise semiótica não produz verdades absolutas — produz leituras fundamentadas. O objetivo não é "decifrar" o significado "real" de um texto, mas revelar como esse texto trabalha para produzir efeitos de significado, e para quem, e em benefício de quê.
+      </div>
+
+      <div style="margin-top:28px; background:linear-gradient(135deg, rgba(124,106,247,.12), rgba(224,108,255,.08)); border:1px solid rgba(124,106,247,.3); border-radius:var(--radius); padding:24px; text-align:center">
+        <div style="font-size:1.8rem; margin-bottom:10px">🎓</div>
+        <div style="font-size:1rem; font-weight:700; color:var(--text); margin-bottom:8px">Chegaste ao fim do guia!</div>
+        <div style="font-size:.86rem; color:var(--muted)">Marca este capítulo como estudado e verifica o teu progresso na barra lateral.</div>
+      </div>
+
+      <button class="mark-done-btn" onclick="markDone(this, 'ch14')">✓ Marcar como estudado</button>
+    </section>
+
+  </div><!-- /content -->
+</main>
+
+<script>
+  // ── Toggle cards ──
+  function toggleCard(card) {
+    card.classList.toggle('open');
+  }
+
+  // ── Toggle accordion ──
+  function toggleAcc(btn) {
+    const wasOpen = btn.classList.contains('open');
+    // close all in same accordion
+    const acc = btn.closest('.accordion');
+    acc.querySelectorAll('.acc-trigger').forEach(b => b.classList.remove('open'));
+    if (!wasOpen) btn.classList.add('open');
+  }
+
+  // ── Quiz ──
+  function answer(btn, correct, quizId, explanation) {
+    const quiz = document.getElementById(quizId);
+    const opts = quiz.querySelectorAll('.quiz-opt');
+    opts.forEach(o => { o.disabled = true; });
+    btn.classList.add(correct ? 'correct' : 'wrong');
+    const fb = document.getElementById(quizId + '-feedback');
+    fb.textContent = (correct ? '✅ ' : '❌ ') + explanation;
+    fb.className = 'quiz-feedback show ' + (correct ? 'ok' : 'bad');
+  }
+
+  // ── Mark Done ──
+  const done = new Set(JSON.parse(localStorage.getItem('semio-done') || '[]'));
+  const total = 14;
+
+  function updateProgress() {
+    const pct = (done.size / total) * 100;
+    document.getElementById('progress-bar').style.width = pct + '%';
+    document.getElementById('progress-label').textContent = done.size + ' de ' + total + ' capítulos explorados';
+  }
+
+  function markDone(btn, chId) {
+    if (done.has(chId)) {
+      done.delete(chId);
+      btn.classList.remove('done');
+      btn.textContent = '✓ Marcar como estudado';
+    } else {
+      done.add(chId);
+      btn.classList.add('done');
+      btn.textContent = '✓ Estudado';
+    }
+    localStorage.setItem('semio-done', JSON.stringify([...done]));
+    updateProgress();
+    updateNav();
+  }
+
+  function updateNav() {
+    document.querySelectorAll('.nav-link').forEach(link => {
+      const href = link.getAttribute('href').replace('#', '');
+      if (done.has(href)) {
+        link.classList.add('done');
+        link.querySelector('.nav-dot').style.background = 'var(--success)';
+      } else {
+        link.classList.remove('done');
+        link.querySelector('.nav-dot').style.background = '';
+      }
+    });
+  }
+
+  // ── Active nav on scroll ──
+  const chapters = document.querySelectorAll('.chapter');
+  const navLinks = document.querySelectorAll('.nav-link');
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector('.nav-link[href="#' + entry.target.id + '"]');
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+
+  chapters.forEach(ch => observer.observe(ch));
+
+  // ── Init ──
+  done.forEach(chId => {
+    const btn = document.querySelector('#' + chId + ' .mark-done-btn');
+    if (btn) { btn.classList.add('done'); btn.textContent = '✓ Estudado'; }
+  });
+  updateProgress();
+  updateNav();
+</script>
+</body>
+</html>
